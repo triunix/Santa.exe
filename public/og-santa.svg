@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" shape-rendering="crispEdges">
+  <rect width="1200" height="630" fill="#10251f"/>
+  <path fill="#1d3b30" d="M0 430h1200v200H0z"/>
+  <path fill="#182b48" d="M0 0h1200v260H0z"/>
+  <g fill="#fff4df"><path d="M100 90h8v8h-8zM260 170h8v8h-8zM530 70h8v8h-8zM870 140h8v8h-8zM1040 62h8v8h-8zM690 230h8v8h-8z"/></g>
+  <path fill="#d94b45" d="M530 185h140v40H530zM560 155h80v30h-80zM580 135h40v20h-40z"/>
+  <path fill="#fff4df" d="M520 215h160v25H520zM565 240h90v55h-90zM550 275h120v35H550zM580 295h60v70h-60z"/>
+  <path fill="#f2c879" d="M580 200h18v18h-18zM620 200h18v18h-18z"/>
+  <path fill="#fff4df" d="M90 500h1020v18H90zM125 535h950v16H125z"/>
+  <text x="600" y="425" text-anchor="middle" fill="#f2c879" font-size="46" font-family="monospace" font-weight="bold">SANTA.EXE</text>
+  <text x="600" y="474" text-anchor="middle" fill="#fff4df" font-size="22" font-family="monospace">OPERACIÓN NAVIDAD · CENTRAL DEL POLO NORTE</text>
+</svg>

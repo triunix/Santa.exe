@@ -1,0 +1,205 @@
+---
+import "../styles/global.css";
+
+const title = "SANTA.EXE — Operación Navidad";
+const description =
+  "Conéctate con la central del Polo Norte: explora, juega, sigue el trineo y descubre los secretos de Santa.";
+const canonicalUrl = import.meta.env.SITE
+  ? new URL(Astro.url.pathname, import.meta.env.SITE).toString()
+  : undefined;
+const socialImage = canonicalUrl ? new URL("/og-santa.svg", canonicalUrl).toString() : "/og-santa.svg";
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#10251f" />
+    <meta name="description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={socialImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={socialImage} />
+    {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{title}</title>
+  </head>
+  <body>
+    <div class="boot-screen" id="boot-screen" aria-label="Iniciando sistema">
+      <div class="boot-card">
+        <div class="boot-mark" aria-hidden="true">S<span>.</span>EXE</div>
+        <p class="eyebrow">POLAR OPERATING SYSTEM v25.12</p>
+        <div class="boot-lines" id="boot-lines" aria-live="polite">
+          <p>Iniciando sistema...</p>
+          <p>Conectando con el Polo Norte...</p>
+          <p>Verificando disponibilidad de renos...</p>
+          <p class="boot-error">ERROR 404: RODOLFO NOT FOUND</p>
+          <p>Conexión establecida. Operación Navidad iniciada.</p>
+        </div>
+        <button class="button button-light" id="skip-boot" type="button">OMITIR INICIO <span aria-hidden="true">↗</span></button>
+      </div>
+      <div class="boot-snow" aria-hidden="true">✦　·　✧　　 ·　✦　　　 ·　✧</div>
+    </div>
+
+    <section class="welcome-screen" id="welcome-screen" role="dialog" aria-modal="true" aria-labelledby="welcome-title">
+      <div class="welcome-card">
+        <p class="eyebrow">UN MENSAJE ESPECIAL · POLO NORTE</p>
+        <h1 id="welcome-title">¡Bienvenido a la central!</h1>
+        <div class="welcome-note"><span class="welcome-sparkle" aria-hidden="true">✦</span><p><strong>De parte de Kevin:</strong> Que estas fiestas te encuentren rodeado de cariño, risas y momentos que valga la pena recordar. Gracias por formar parte de esta pequeña aventura. ¡Feliz Navidad!</p></div>
+        <form id="welcome-form">
+          <label for="visitor-name-input">¿Cómo te llamamos en el Polo Norte?</label>
+          <input id="visitor-name-input" name="visitorName" type="text" maxlength="32" autocomplete="given-name" placeholder="Escribe tu nombre" required />
+          <p class="welcome-privacy" id="welcome-privacy">Guardaremos este nombre solo en este navegador. No se envía a ningún servidor.</p>
+          <button class="button button-primary" id="welcome-submit" type="submit">ENTRAR A LA CENTRAL <span>→</span></button>
+        </form>
+      </div>
+    </section>
+
+    <main class="app-shell" id="app-shell" inert>
+      <header class="topbar">
+        <a class="brand" href="#central" aria-label="Santa.exe, volver a la central">
+          <span class="brand-icon" aria-hidden="true">S</span>
+          <span><strong>SANTA<span class="brand-dot">.</span>EXE</strong><small>OPERACIÓN NAVIDAD</small></span>
+        </a>
+        <div class="topbar-status"><span class="status-light"></span><span>SISTEMA EN LÍNEA</span><span class="topbar-divider">/</span><span>POLO NORTE · 24 DIC</span></div>
+        <div class="topbar-actions">
+          <button class="icon-button" id="sound-toggle" type="button" aria-pressed="false" aria-label="Activar sonidos">♫<span class="tooltip">Audio opcional</span></button>
+          <button class="icon-button" id="share-button" type="button" aria-label="Compartir esta experiencia">↗<span class="tooltip">Compartir</span></button>
+        </div>
+      </header>
+
+      <div class="app-layout">
+        <nav class="side-nav" aria-label="Secciones de la operación">
+          <p class="nav-caption">MENÚ PRINCIPAL</p>
+          <button class="nav-link is-active" data-view="central" type="button"><span class="nav-icon">⌂</span><span>Central</span><span class="nav-key">01</span></button>
+          <button class="nav-link" data-view="tracker" type="button"><span class="nav-icon">◎</span><span>Rastreador</span><span class="nav-key">02</span></button>
+          <button class="nav-link" data-view="incidents" type="button"><span class="nav-icon">!</span><span>Incidentes</span><span class="nav-count" id="incident-nav-count">03</span></button>
+          <button class="nav-link" data-view="arcade" type="button"><span class="nav-icon">▣</span><span>Recreativos</span><span class="nav-key">04</span></button>
+          <button class="nav-link" data-view="file" type="button"><span class="nav-icon">▤</span><span>Mi expediente</span><span class="nav-key">05</span></button>
+          <div class="nav-bottom">
+            <div class="nav-collect"><span>OBJETOS ENCONTRADOS</span><strong><span id="collect-count">0</span><small> / 5</small></strong><div class="collect-meter"><i id="collect-meter"></i></div></div>
+            <button class="nav-link ending-link" data-view="ending" type="button"><span class="nav-icon">✦</span><span>Despedida</span></button>
+          </div>
+        </nav>
+
+        <div class="main-content">
+          <section class="view-panel is-visible" id="view-central" data-panel="central">
+            <div class="page-heading">
+              <div><p class="eyebrow">CENTRO DE OPERACIONES · SECTOR 01</p><h1>La central <span>del Polo Norte</span></h1><p class="heading-copy">La noche más importante del año. Todo bajo control. Más o menos.</p></div>
+              <div class="mission-chip"><img class="status-santa" src="/sprites/santa.svg" alt="Santa en el trineo" /><span><small>MISIÓN ACTIVA</small><strong>OPERACIÓN NAVIDAD</strong></span></div>
+            </div>
+            <div class="room-frame">
+              <div class="room-topline"><span><i class="pixel-dot"></i> LIVE CAM · OFICINA CENTRAL</span><span id="room-clock">23:59:58</span><span class="camera-label">CAM 01 <b>REC</b></span></div>
+              <div class="room-scene" id="room-scene">
+                <div class="scene-window"><div class="window-sky"><i>✦</i><i>·</i><i>✧</i><i>·</i></div><div class="window-snow"></div><div class="window-frame"></div></div>
+                <div class="wall-garland"><span>●</span> <span>●</span> <span>●</span> <span>●</span> <span>●</span></div>
+                <div class="shelf"><span>▰</span><span>▰</span><span>▰</span></div>
+                <button class="tree-scene" id="tree" type="button" aria-label="Encender o apagar las luces del árbol" aria-pressed="true"><span class="tree-star">✦</span><i class="tree-lights">●<b>●</b>●<b>●</b></i><span class="tree-trunk"></span></button>
+                <button class="scene-object cocoa" data-object="cocoa" type="button" aria-label="Examinar la taza de chocolate"><span aria-hidden="true">▰</span><small>Taza</small></button>
+                <button class="scene-object clock-object" data-object="clock" type="button" aria-label="Mirar el reloj"><span aria-hidden="true">◷</span><small>23:59</small></button>
+                <button class="scene-object computer" data-object="computer" type="button" aria-label="Usar el ordenador de Chip"><span class="computer-screen">>_</span><span class="computer-base"></span><small>TERMINAL</small></button>
+                <button class="character character-chip" data-character="chip" type="button" aria-label="Hablar con Chip"><img src="/sprites/chip.svg" alt="" /><span>CHIP <i>!</i></span></button>
+                <button class="character character-rudolph" data-character="rudolph" type="button" aria-label="Hablar con Rodolfo"><img src="/sprites/rudolph.svg" alt="" /><span>RODOLFO</span></button>
+                <button class="character character-pixel" data-character="pixel" type="button" aria-label="Hablar con Pixel"><img src="/sprites/pixel.svg" alt="" /><span>PIXEL</span></button>
+                <button class="character character-bombon" data-character="bombon" type="button" aria-label="Hablar con Bombón"><img src="/sprites/bombon.svg" alt="" /><span>BOMBÓN</span></button>
+                <button class="scene-object gift-object" data-object="gift" type="button" aria-label="Abrir el regalo junto al árbol"><span aria-hidden="true">▣</span><small>Regalo</small></button>
+                <button class="scene-object hidden-gift" data-object="secret-gift" type="button" aria-label="Examinar un regalo escondido">?</button>
+                <button class="danger-button" id="red-button" type="button" aria-label="Botón rojo: no presionar"><span></span>NO PRESIONAR</button>
+                <div class="desk"></div><div class="scene-floor"></div>
+                <div class="dialog-bubble" id="dialog-bubble" aria-live="polite" hidden><span class="dialog-name" id="dialog-name">CHIP</span><p id="dialog-text"></p><button id="dialog-next" type="button" aria-label="Cerrar diálogo">×</button></div>
+                <div class="scene-toast" id="scene-toast" aria-live="polite" hidden></div>
+                <div class="scene-scanlines" aria-hidden="true"></div>
+              </div>
+              <div class="room-footer"><span><i class="online-dot"></i> 4 EMPLEADOS EN TURNO</span><span>COLECCIÓN <b id="room-collect">0 / 5</b></span><span class="room-footer-right">MODO EXPLORACIÓN <b>ACTIVO</b></span></div>
+            </div>
+            <div class="dashboard-grid">
+              <article class="status-card mission-card"><div class="card-icon">✦</div><div><span class="card-label">ESTADO DE LA MISIÓN</span><strong>En marcha <i class="status-pill">ESTABLE</i></strong><small>Santa salió hace 4 horas. Rodolfo sigue sin supervisión.</small></div><button class="card-arrow" data-go="tracker" type="button" aria-label="Abrir rastreador">↗</button></article>
+              <article class="status-card"><div class="stat-top"><span class="card-label">REGALOS ENTREGADOS</span><span class="mini-icon">▣</span></div><strong class="stat-number" id="gift-stat">8,421,079</strong><small>+ 12,480 desde la última revisión</small><div class="stat-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></article>
+              <article class="status-card"><div class="stat-top"><span class="card-label">REINOS DISPONIBLES</span><span class="mini-icon">♞</span></div><strong class="stat-number">8 <small>/ 9</small></strong><small class="stat-warning">Rodolfo está en la oficina. Otra vez.</small><div class="reindeer-dots"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="off"></i></div></article>
+              <article class="status-card alert-card"><div class="stat-top"><span class="card-label">ALERTAS ACTIVAS</span><span class="alert-badge" id="incident-alert-count">03</span></div><strong class="stat-number">Algo huele a galleta</strong><small>Último reporte: hace 2 minutos</small><button class="text-link" data-go="incidents" type="button">VER INCIDENCIAS <span>→</span></button></article>
+            </div>
+            <div class="quick-actions"><div><p class="eyebrow">ACCESO RÁPIDO</p><h2>¿Qué hacemos, jefe?</h2></div><div class="action-buttons"><button class="button button-primary" data-go="tracker" type="button"><span>◎</span> RASTREADOR DE SANTA</button><button class="button button-outline" data-go="arcade" type="button"><span>▣</span> ZONA DE JUEGOS</button><button class="button button-outline" data-go="file" type="button"><span>▤</span> MI EXPEDIENTE</button></div></div>
+          </section>
+
+          <section class="view-panel" id="view-tracker" data-panel="tracker" hidden>
+            <div class="page-heading"><div><p class="eyebrow">SEGUIMIENTO EN TIEMPO REAL · SIMULACIÓN LOCAL</p><h1>¿Dónde está <span>Santa?</span></h1><p class="heading-copy">Señal polar estable. La ubicación es ficticia, los nervios de Chip no.</p></div><div class="mission-chip"><span class="pulse-dot"></span><span><small>SEÑAL DEL TRINEO</small><strong>RECIBIENDO</strong></span></div></div>
+            <div class="tracker-layout">
+              <div class="map-card"><div class="map-header"><span><i class="online-dot"></i> POLAR TRACKER · LIVE</span><button class="icon-button map-fullscreen" id="map-fullscreen" type="button" aria-label="Ver mapa a pantalla completa">⛶</button></div>
+                <div class="pixel-map" id="pixel-map">
+                  <svg viewBox="0 0 760 430" role="img" aria-label="Mapa pixelado del recorrido de Santa sobre el mundo">
+                    <defs><pattern id="map-grid" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M12 0H0V12" fill="none" stroke="#284438" stroke-width="1"/></pattern></defs>
+                    <rect width="760" height="430" fill="#132c35"/><rect width="760" height="430" fill="url(#map-grid)" opacity=".72"/>
+                    <g fill="#295342" stroke="#437058" stroke-width="3">
+                      <path d="M78 83h48V71h60v12h48v24h24v24h-24v24h-24v24h-24v36h-24v24h-24v-36h-24v-24H90v-24H66v-36h12z"/>
+                      <path d="M196 247h36v12h24v24h-12v24h-12v36h-24v24h-24v-36h-12v-36h12v-24h12z"/>
+                      <path d="M356 93h24V81h36v12h24v24h-12v24h-24v24h-24v-24h-12v-24h-12z"/>
+                      <path d="M402 179h48v12h24v24h-12v36h-12v36h-24v24h-24v-24h-12v-36h-12v-36h12v-24h12z"/>
+                      <path d="M504 86h48V74h72v12h36v24h24v36h-24v24h-36v24h-24v-12h-36v-24h-36v-24h-24z"/>
+                      <path d="M597 251h36v12h24v24h-12v24h-24v24h-24v-36h-12v-24h12z"/>
+                    </g>
+                    <path d="M147 159Q240 45 365 123T566 142" fill="none" stroke="#f2c879" stroke-width="3" stroke-dasharray="7 8" class="flight-route"/>
+                    <g fill="#f2c879"><circle cx="147" cy="159" r="5"/><circle cx="365" cy="123" r="5"/><circle cx="566" cy="142" r="5"/></g>
+                    <g class="map-sleigh" transform="translate(365 112)"><path fill="#d94b45" d="M-16 0h25v8h-25zM-9-6h13v6H-9z"/><path fill="#fff4df" d="M-20 8h34v3h-34z"/><path fill="#f2c879" d="M-12 11h20v2h-20z"/></g>
+                    <g fill="#f2c879"><path d="M107 146h4v4h-4zM215 115h4v4h-4zM324 191h4v4h-4zM476 119h4v4h-4zM597 187h4v4h-4zM539 307h4v4h-4z"/></g>
+                    <g font-family="monospace" font-size="12" fill="#fff4df"><text x="105" y="185">VANCOUVER</text><text x="332" y="103">LAPONIA</text><text x="535" y="169">TOKIO</text><text x="27" y="35" fill="#75d9a8">N 66° 33′</text></g>
+                    <circle cx="365" cy="123" r="17" fill="none" stroke="#d94b45" stroke-width="2" class="map-ping"/>
+                  </svg>
+                  <div class="map-coordinates">● N 66° 32′ · E 25° 43′ <span>ALT. 8,000 M</span></div>
+                </div>
+                <div class="map-legend"><span><i class="legend-line"></i> Ruta completada</span><span><i class="legend-dot"></i> Próxima parada</span><span class="legend-live"><i></i> Posición actual</span></div>
+              </div>
+              <aside class="tracker-aside"><div class="tracker-santa"><img src="/sprites/santa.svg" alt="Santa Claus pixel art" /><div><span class="card-label">PILOTO AL MANDO</span><strong>Santa Claus</strong><small>Todo bajo control. Dice.</small></div><span class="status-pill">EN RUTA</span></div>
+                <div class="destination-card"><span class="card-label">PRÓXIMO DESTINO</span><strong id="next-destination">Laponia, Finlandia</strong><div class="destination-line"><span>Ahora</span><i></i><span>En 00:14:32</span></div></div>
+                <div class="tracker-stats"><div><span>REGALOS ENTREGADOS</span><strong id="tracker-gifts">8,421,079</strong></div><div><span>VELOCIDAD</span><strong>1,042 <small>km/h</small></strong></div><div><span>DISTANCIA</span><strong id="tracker-distance">32,804 <small>km</small></strong></div><div><span>MISIÓN COMPLETADA</span><strong id="mission-progress">68<span>%</span></strong></div></div>
+                <div class="incident-inline"><span class="alert-badge">!</span><p><strong>Incidencia menor</strong><br /><span>Rodolfo está intentando conducir.</span></p><button data-go="incidents" type="button" aria-label="Ver incidentes">→</button></div>
+                <button class="button button-primary button-wide" id="tracker-update" type="button">SOLICITAR INFORME <span>↻</span></button>
+              </aside>
+            </div>
+          </section>
+
+          <section class="view-panel" id="view-incidents" data-panel="incidents" hidden>
+            <div class="page-heading"><div><p class="eyebrow">DEPARTAMENTO DE SOPORTE · TURNO NOCTURNO</p><h1>Incidentes <span>del Polo Norte</span></h1><p class="heading-copy">Nada que no se pueda resolver con cinta adhesiva y chocolate.</p></div><div class="mission-chip incident-chip"><span>!</span><span><small>ALERTAS ABIERTAS</small><strong id="incident-count-label">03 INCIDENTES</strong></span></div></div>
+            <div class="incident-summary"><span class="summary-icon">⌁</span><div><strong>Todo está bajo control.</strong><p>Esta frase la ha escrito Rodolfo en el panel de estado.</p></div><span class="summary-time">ACTUALIZADO AHORA</span></div>
+            <div class="incident-list">
+              <article class="incident-card incident-high"><div class="incident-code"><span class="severity-dot"></span> ERROR 001 <span class="severity-label">PRIORIDAD ALTA</span></div><div class="incident-body"><div><h2>RODOLFO NOT FOUND</h2><p>El GPS no puede localizar al reno principal. Se le ha visto en el cuarto de servidores.</p></div><img src="/sprites/rudolph.svg" alt="" /></div><div class="incident-meta"><span>RESPONSABLE <b>RODOLFO</b></span><span>ESTADO <b class="state-open" data-incident-status>EN INVESTIGACIÓN</b></span><button class="text-link resolve-incident" type="button">REVISAR <span>→</span></button></div></article>
+              <article class="incident-card incident-medium"><div class="incident-code"><span class="severity-dot"></span> ERROR 002 <span class="severity-label">PRIORIDAD MEDIA</span></div><div class="incident-body"><div><h2>EXCESO DE GALLETAS</h2><p>El inventario presenta un déficit de 42 unidades. Bombón no sabe nada.</p></div><img src="/sprites/bombon.svg" alt="" /></div><div class="incident-meta"><span>RESPONSABLE <b>BOMBÓN</b></span><span>ESTADO <b class="state-open" data-incident-status>PENDIENTE</b></span><button class="text-link resolve-incident" type="button">REVISAR <span>→</span></button></div></article>
+              <article class="incident-card incident-low"><div class="incident-code"><span class="severity-dot"></span> ERROR 003 <span class="severity-label">PRIORIDAD BAJA</span></div><div class="incident-body"><div><h2>ELFO EN HORARIO DE SIESTA</h2><p>Una actividad inusual detectada cerca de los monitores. No parece preocupada.</p></div><img src="/sprites/chip.svg" alt="" /></div><div class="incident-meta"><span>RESPONSABLE <b>CHIP</b></span><span>ESTADO <b class="state-snooze" data-incident-status>POSPUESTO</b></span><button class="text-link resolve-incident" type="button">REVISAR <span>→</span></button></div></article>
+            </div>
+            <div class="system-log"><div class="log-heading"><span>⌘</span> REGISTRO DEL SISTEMA <span class="log-lock">REGISTRO DESCUBIERTO</span></div><p><time>23:41:08</time> <b>PIXEL</b> reinició el servidor «porque hizo un ruido raro».</p><p><time>23:46:52</time> <b>BOMBÓN</b> contabilizó una galleta como regalo. Se mantiene la investigación.</p><p><time>23:58:01</time> <b>RODOLFO</b> cambió su cargo a «director de navegación». Sin autorización.</p></div>
+          </section>
+
+          <section class="view-panel" id="view-arcade" data-panel="arcade" hidden>
+            <div class="page-heading"><div><p class="eyebrow">RECREATIVOS DE PERSONAL · NIVEL DE DIFICULTAD: ELFO</p><h1>Un descanso <span>merecido.</span></h1><p class="heading-copy">La productividad mejora un 12 % después de una pausa. Dice Pixel.</p></div><div class="mission-chip"><span>▣</span><span><small>RÉCORD DEL TURNO</small><strong id="arcade-record">0 PUNTOS</strong></span></div></div>
+            <div class="arcade-grid">
+              <article class="game-card"><div class="game-card-head"><span class="game-number">JUEGO 01</span><span class="game-difficulty">★★☆</span></div><h2>Recupera los regalos</h2><p>Chip se ha quedado fuera del trineo. Ayúdale a recoger los paquetes antes de aterrizar.</p><div class="game-screen"><canvas id="runner-canvas" tabindex="0" role="application" aria-label="Juego de plataformas. Usa las flechas y espacio para mover a Chip"></canvas><div class="game-start" id="runner-start"><img src="/sprites/chip.svg" alt="" /><strong>¿LISTO, CHIP?</strong><span>Usa ← → o los botones para moverte. Espacio para saltar.</span><button class="button button-primary" id="runner-play" type="button">EMPEZAR MISIÓN</button></div><div class="game-score" id="runner-score">REGALOS <b>0</b> / 5</div></div><div class="touch-controls"><button data-runner="left" type="button" aria-label="Mover a la izquierda">←</button><button data-runner="jump" type="button" aria-label="Saltar">↑</button><button data-runner="right" type="button" aria-label="Mover a la derecha">→</button></div><div class="game-card-foot"><span>CONTROLES <b>FLECHAS / TÁCTIL</b></span><span>OBJETIVO <b>5 REGALOS</b></span></div></article>
+              <article class="game-card"><div class="game-card-head"><span class="game-number">JUEGO 02</span><span class="game-difficulty">★★★</span></div><h2>Rodolfo, atrápalo</h2><p>¡Los regalos caen! Toca los buenos y deja pasar los calcetines de Rodolfo.</p><div class="game-screen catch-screen"><canvas id="catch-canvas" aria-label="Juego de reacción: toca los regalos y galletas que caen"></canvas><div class="game-start" id="catch-start"><img src="/sprites/rudolph.svg" alt="" /><strong>RODOLFO, CONCENTRADO</strong><span>Toca regalos y galletas. Evita los calcetines. 30 segundos.</span><button class="button button-primary" id="catch-play" type="button">¡A JUGAR!</button></div><div class="game-score" id="catch-score">PUNTOS <b>0</b> <span>30s</span></div></div><div class="game-card-foot"><span>CONTROLES <b>TOCA / CLIC</b></span><span>OBJETIVO <b>¡NO LOS DEJES CAER!</b></span></div></article>
+            </div>
+          </section>
+
+          <section class="view-panel" id="view-file" data-panel="file" hidden>
+            <div class="page-heading"><div><p class="eyebrow">RECURSOS ELFICOS · CONFIDENCIAL, MÁS O MENOS</p><h1>Tu expediente <span>navideño.</span></h1><p class="heading-copy">Tu nombre se guarda únicamente en este navegador; no se envía al Polo Norte.</p></div><div class="mission-chip"><span>▤</span><span><small>PERFIL LOCAL</small><strong>SOLO EN ESTE DISPOSITIVO</strong></span></div></div>
+            <div class="file-intro"><div class="file-stamp">ARCHIVO<br />POLAR<br /><b>25·12</b></div><div><h2 id="file-greeting">¿Has sido bueno este año?</h2><p>Tu nombre elegido aparece en tu expediente y se conserva solo en este dispositivo. Sin cuentas, correos ni datos enviados a ningún servidor.</p><button class="button button-primary" id="check-file" type="button">INICIAR VERIFICACIÓN <span>→</span></button><div class="profile-actions"><button class="text-link" id="change-name" type="button">CAMBIAR NOMBRE</button><button class="text-link" id="forget-name" type="button">BORRAR NOMBRE GUARDADO</button></div></div><img src="/sprites/chip.svg" alt="Chip, el elfo responsable de la verificación" /></div>
+            <div class="file-processing" id="file-processing" hidden aria-live="polite"><span class="processing-spinner"></span><div><strong id="processing-message">Conectando con el archivo polar...</strong><div class="processing-bar"><i id="processing-progress"></i></div></div></div>
+            <article class="report-card" id="report-card" hidden><div class="report-top"><span id="report-date">ARCHIVO CENTRAL</span><span class="report-seal">POLO<br />NORTE</span></div><div class="report-content"><p class="eyebrow">EXPEDIENTE DE <span id="report-visitor-name">VISITANTE</span></p><p class="eyebrow">RESULTADO DE LA VERIFICACIÓN</p><h2 id="report-result">APROBADO</h2><p id="report-quote"></p><div class="report-rank"><span>RANGO ASIGNADO</span><strong id="report-rank"></strong></div><div class="report-stats"><span>ESPÍRITU NAVIDEÑO <b>★★★★★</b></span><span>CONSUMO DE GALLETAS <b>NO VERIFICABLE</b></span></div></div><div class="report-footer"><span>SANTA.EXE · CONSULTA LOCAL</span><span>EL NOMBRE NO SALE DE ESTE NAVEGADOR</span></div></article>
+          </section>
+
+          <section class="view-panel" id="view-ending" data-panel="ending" hidden>
+            <div class="ending-scene"><div class="ending-stars">✦　　 ·　 ✧　　　　✦　　·　✧</div><div class="ending-moon">◕</div><div class="ending-hills"></div><div class="ending-houses"><i></i><i></i><i></i><i></i></div><div class="ending-pines">♠　♠　　　♠　♠</div><img src="/sprites/santa.svg" alt="Santa vuela en su trineo sobre el pueblo nevado" class="ending-santa" /><div class="ending-snow"></div><div class="ending-message"><p class="eyebrow">DESDE EL POLO NORTE, CON CARIÑO</p><h1>La magia está <span>en compartir.</span></h1><p>En el Polo Norte creemos que la magia de la Navidad no está solamente en los regalos, sino en los pequeños momentos que compartimos.</p><p>Que nunca te falten motivos para sonreír, personas con quienes compartir y sueños por cumplir.</p><strong>¡FELIZ NAVIDAD!</strong><button class="button button-light" data-go="central" type="button">VOLVER A LA CENTRAL <span>↗</span></button></div></div>
+          </section>
+
+          <footer class="page-footer"><span>HECHO CON UN POCO DE MAGIA Y DEMASIADO CHOCOLATE CALIENTE</span><span>© POLO NORTE · <button id="credits-button" type="button">CRÉDITOS</button></span></footer>
+        </div>
+      </div>
+    </main>
+    <div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="true"></div>
+    <div class="modal-backdrop" id="modal-backdrop" hidden><section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title"><button class="modal-close" id="modal-close" type="button" aria-label="Cerrar">×</button><p class="eyebrow" id="modal-eyebrow">MENSAJE DEL SISTEMA</p><h2 id="modal-title">Operación Navidad</h2><p id="modal-copy"></p><div class="modal-actions"><button class="button button-primary" id="modal-ok" type="button">ENTENDIDO</button></div></section></div>
+    <script>
+      import "../scripts/game.js";
+    </script>
+  </body>
+</html>
