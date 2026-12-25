@@ -21,6 +21,7 @@ Para publicar, configura `PUBLIC_SITE_URL` con la URL final del sitio antes de c
 ## Controles y secretos
 
 - Usa la navegación superior para abrir la central, el rastreador, las incidencias, los juegos y el expediente.
+- En la central puedes arrastrar a Chip, Rodolfo, Pixel o Bombón para descubrir objetos; en teclado, enfoca un personaje y muévelo con las flechas.
 - En el primer juego muévete con las flechas y salta con espacio; también hay botones táctiles. En el segundo, toca o haz clic en los objetos que caen.
 - Interactúa con las figuras y los objetos de la central. Cinco clics en Rodolfo, tres pulsaciones en el terminal, el regalo oculto y el botón rojo esconden sorpresas.
 - El código de teclado `CAOS` activa un evento secreto.

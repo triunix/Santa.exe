@@ -692,6 +692,8 @@ Coleccionables:
 - Fotografías antiguas del Polo Norte.
 - La lista de Santa, escondida detrás de Chip.
 
+La lista debe descubrirse moviendo a Chip. El regalo prohibido debe permanecer dentro del escenario, oculto detrás de Pixel, a quien el visitante podrá mover junto con los demás personajes.
+
 Cada objeto descubierto debe mostrar una pequeña animación y un mensaje.
 
 Añadir un contador de objetos encontrados.

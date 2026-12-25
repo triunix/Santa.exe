@@ -127,6 +127,8 @@ function speak(name, text) {
 
 const chipButton = $('[data-character="chip"]');
 const santaListButton = $('[data-object="santa-list"]');
+const secretGiftButton = $('[data-object="secret-gift"]');
+const movableCharacters = $$('[data-character]');
 const chipDrag = {
   pointerId: null,
   startX: 0,
@@ -139,6 +141,20 @@ const chipDrag = {
 };
 
 if (state.collected.has('santa-list')) santaListButton.hidden = true;
+if (state.collected.has('secret-gift')) secretGiftButton.hidden = true;
+
+function isCoveredByCharacter(target) {
+  const targetRect = target.getBoundingClientRect();
+  return movableCharacters.some((character) => {
+    const rect = character.getBoundingClientRect();
+    return (
+      rect.left < targetRect.right &&
+      rect.right > targetRect.left &&
+      rect.top < targetRect.bottom &&
+      rect.bottom > targetRect.top
+    );
+  });
+}
 
 function moveChipTo(left, top) {
   const scene = $('#room-scene');
@@ -150,7 +166,7 @@ function moveChipTo(left, top) {
   chipButton.style.bottom = 'auto';
 }
 
-function revealSantaList() {
+function revealSantaList(focus = false) {
   if (state.collected.has('santa-list') || chipDrag.listRevealed) return;
   const chipRect = chipButton.getBoundingClientRect();
   const listRect = santaListButton.getBoundingClientRect();
@@ -164,7 +180,19 @@ function revealSantaList() {
   chipDrag.listRevealed = true;
   santaListButton.tabIndex = 0;
   santaListButton.removeAttribute('aria-hidden');
+  if (focus) santaListButton.focus();
   sceneToast('¡Lista encontrada! Pulsa para recogerla.');
+}
+
+function revealSecretGift(focus = false) {
+  if (state.collected.has('secret-gift') || secretGiftButton.classList.contains('is-revealed'))
+    return;
+  if (isCoveredByCharacter(secretGiftButton)) return;
+  secretGiftButton.classList.add('is-revealed');
+  secretGiftButton.tabIndex = 0;
+  secretGiftButton.removeAttribute('aria-hidden');
+  if (focus) secretGiftButton.focus();
+  sceneToast('¡Un regalo escondido! Pulsa el signo de interrogación.');
 }
 
 chipButton.addEventListener('pointerdown', (event) => {
@@ -203,6 +231,8 @@ chipButton.addEventListener('pointerup', (event) => {
       chipDrag.suppressClick = false;
     }, 0);
     revealSantaList();
+    revealSecretGift();
+    speak('CHIP', '¡Suéltame! Tengo que vigilar la lista de Santa.');
   }
 });
 
@@ -210,7 +240,11 @@ chipButton.addEventListener('pointercancel', () => {
   const moved = chipDrag.moved;
   chipDrag.pointerId = null;
   chipButton.classList.remove('is-dragging');
-  if (moved) revealSantaList();
+  if (moved) {
+    revealSantaList();
+    revealSecretGift();
+    speak('CHIP', '¡Suéltame! Tengo que vigilar la lista de Santa.');
+  }
 });
 
 chipButton.addEventListener('keydown', (event) => {
@@ -228,12 +262,123 @@ chipButton.addEventListener('keydown', (event) => {
     chipButton.offsetLeft + direction[0] * step,
     chipButton.offsetTop + direction[1] * step,
   );
-  revealSantaList();
+  revealSantaList(true);
+  revealSecretGift();
+  speak('CHIP', '¡Suéltame! Tengo que vigilar la lista de Santa.');
 });
+
+const characterDragLines = {
+  rudolph: '¡Oye, suéltame! ¡Necesito mis cuatro patas para navegar!',
+  pixel: '¡Suéltame! ¡Estoy intentando arreglar el GPS!',
+  bombon: '¡Suéltame! ¡Todavía no termino de contar las galletas!',
+};
+
+movableCharacters
+  .filter((button) => button !== chipButton)
+  .forEach((button) => {
+    const drag = {
+      pointerId: null,
+      startX: 0,
+      startY: 0,
+      left: 0,
+      top: 0,
+      moved: false,
+      suppressClick: false,
+    };
+
+    const moveCharacter = (left, top) => {
+      const scene = $('#room-scene');
+      button.style.left = `${Math.max(0, Math.min(scene.clientWidth - button.offsetWidth, left))}px`;
+      button.style.top = `${Math.max(0, Math.min(scene.clientHeight - button.offsetHeight, top))}px`;
+      button.style.right = 'auto';
+      button.style.bottom = 'auto';
+    };
+
+    button.addEventListener('pointerdown', (event) => {
+      if (event.pointerType === 'mouse' && event.button !== 0) return;
+      drag.pointerId = event.pointerId;
+      drag.startX = event.clientX;
+      drag.startY = event.clientY;
+      drag.left = button.offsetLeft;
+      drag.top = button.offsetTop;
+      drag.moved = false;
+      drag.suppressClick = false;
+      button.setPointerCapture(event.pointerId);
+      button.classList.add('is-dragging');
+    });
+
+    button.addEventListener('pointermove', (event) => {
+      if (drag.pointerId !== event.pointerId) return;
+      const deltaX = event.clientX - drag.startX;
+      const deltaY = event.clientY - drag.startY;
+      if (!drag.moved && Math.hypot(deltaX, deltaY) < 4) return;
+      drag.moved = true;
+      moveCharacter(drag.left + deltaX, drag.top + deltaY);
+      event.preventDefault();
+    });
+
+    const finishDrag = (event) => {
+      if (drag.pointerId !== event.pointerId) return;
+      const moved = drag.moved;
+      drag.pointerId = null;
+      button.classList.remove('is-dragging');
+      if (button.hasPointerCapture(event.pointerId))
+        button.releasePointerCapture(event.pointerId);
+      if (!moved) return;
+      drag.suppressClick = true;
+      window.setTimeout(() => {
+        drag.suppressClick = false;
+      }, 0);
+      revealSecretGift(true);
+      speak(
+        button.dataset.character.toUpperCase(),
+        characterDragLines[button.dataset.character],
+      );
+    };
+
+    button.addEventListener('pointerup', finishDrag);
+    button.addEventListener('pointercancel', finishDrag);
+    button.addEventListener('click', (event) => {
+      if (!drag.suppressClick) return;
+      drag.suppressClick = false;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    });
+    button.addEventListener('keydown', (event) => {
+      const directions = {
+        ArrowLeft: [-1, 0],
+        ArrowRight: [1, 0],
+        ArrowUp: [0, -1],
+        ArrowDown: [0, 1],
+      };
+      const direction = directions[event.key];
+      if (!direction) return;
+      event.preventDefault();
+      const step = event.shiftKey ? 24 : 12;
+      moveCharacter(
+        button.offsetLeft + direction[0] * step,
+        button.offsetTop + direction[1] * step,
+      );
+      revealSecretGift(true);
+      speak(
+        button.dataset.character.toUpperCase(),
+        characterDragLines[button.dataset.character],
+      );
+    });
+  });
 
 window.addEventListener('resize', () => {
   if (chipButton.style.left)
     moveChipTo(chipButton.offsetLeft, chipButton.offsetTop);
+  movableCharacters
+    .filter((button) => button !== chipButton && button.style.left)
+    .forEach((button) => {
+      const scene = $('#room-scene');
+      button.style.left = `${Math.max(0, Math.min(scene.clientWidth - button.offsetWidth, button.offsetLeft))}px`;
+      button.style.top = `${Math.max(0, Math.min(scene.clientHeight - button.offsetHeight, button.offsetTop))}px`;
+    });
+  revealSantaList();
+  revealSecretGift();
   if (!dialog.hidden && dialog.dataset.speaker)
     positionDialog(dialog.dataset.speaker);
 });
@@ -589,10 +734,9 @@ $$('[data-object]').forEach((button) =>
         'ESTE REGALO NO ERA PARA TI. Rodolfo dice que puedes quedártelo. Chip dice que no.',
         'EASTER EGG 02 · REGALO PROHIBIDO',
       );
-      collect('secret-gift', 'Era el regalo prohibido. No se lo digas a Chip.');
-      button.classList.add('found');
-      button.setAttribute('aria-label', 'Regalo prohibido descubierto');
-      button.textContent = '✓';
+      if (collect('secret-gift', 'Era el regalo prohibido. No se lo digas a Chip.')) {
+        button.hidden = true;
+      }
     }
     if (object === 'santa-list') {
       if (
