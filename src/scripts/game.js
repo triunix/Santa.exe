@@ -291,9 +291,9 @@ $('#welcome-form').addEventListener('submit', (event) => {
     milena: 'feliz navidad moriflay.',
     alina: 'Feliz navidad Morito.',
     Lady: 'Feliz Navida Hormiga',
-    Nathaly: 'Feliz navidad Nat, espero que pese a todo la estes pasando bien.',
-    Natt: 'Feliz navidad Nat, espero que pese a todo la estes pasando bien.',
-    Nath: 'Feliz navidad Nat, espero que pese a todo la estes pasando bien.',
+    nathaly: 'Feliz navidad Nat, espero que pese a todo la estes pasando bien.',
+    natt: 'Feliz navidad Nat, espero que pese a todo la estes pasando bien.',
+    nath: 'Feliz navidad Nat, espero que pese a todo la estes pasando bien.',
   };
   const specialMessage = specialMessages[name.toLocaleLowerCase('es')];
   if (specialMessage) {
