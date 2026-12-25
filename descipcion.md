@@ -690,6 +690,7 @@ Coleccionables:
 - Regalos perdidos.
 - Estrellas navideñas.
 - Fotografías antiguas del Polo Norte.
+- La lista de Santa, escondida detrás de Chip.
 
 Cada objeto descubierto debe mostrar una pequeña animación y un mensaje.
 

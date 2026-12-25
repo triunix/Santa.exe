@@ -1,5 +1,6 @@
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+const COLLECTIBLE_TOTAL = 6;
 
 const state = {
   view: 'central',
@@ -123,7 +124,116 @@ function speak(name, text) {
   }, 7000);
   chirp(420, 0.045);
 }
+
+const chipButton = $('[data-character="chip"]');
+const santaListButton = $('[data-object="santa-list"]');
+const chipDrag = {
+  pointerId: null,
+  startX: 0,
+  startY: 0,
+  left: 0,
+  top: 0,
+  moved: false,
+  suppressClick: false,
+  listRevealed: false,
+};
+
+if (state.collected.has('santa-list')) santaListButton.hidden = true;
+
+function moveChipTo(left, top) {
+  const scene = $('#room-scene');
+  const maxLeft = scene.clientWidth - chipButton.offsetWidth;
+  const maxTop = scene.clientHeight - chipButton.offsetHeight;
+  chipButton.style.left = `${Math.max(0, Math.min(maxLeft, left))}px`;
+  chipButton.style.top = `${Math.max(0, Math.min(maxTop, top))}px`;
+  chipButton.style.right = 'auto';
+  chipButton.style.bottom = 'auto';
+}
+
+function revealSantaList() {
+  if (state.collected.has('santa-list') || chipDrag.listRevealed) return;
+  const chipRect = chipButton.getBoundingClientRect();
+  const listRect = santaListButton.getBoundingClientRect();
+  if (
+    chipRect.left < listRect.right &&
+    chipRect.right > listRect.left &&
+    chipRect.top < listRect.bottom &&
+    chipRect.bottom > listRect.top
+  )
+    return;
+  chipDrag.listRevealed = true;
+  santaListButton.tabIndex = 0;
+  santaListButton.removeAttribute('aria-hidden');
+  sceneToast('¡Lista encontrada! Pulsa para recogerla.');
+}
+
+chipButton.addEventListener('pointerdown', (event) => {
+  if (event.pointerType === 'mouse' && event.button !== 0) return;
+  chipDrag.pointerId = event.pointerId;
+  chipDrag.startX = event.clientX;
+  chipDrag.startY = event.clientY;
+  chipDrag.left = chipButton.offsetLeft;
+  chipDrag.top = chipButton.offsetTop;
+  chipDrag.moved = false;
+  chipDrag.suppressClick = false;
+  chipButton.setPointerCapture(event.pointerId);
+  chipButton.classList.add('is-dragging');
+});
+
+chipButton.addEventListener('pointermove', (event) => {
+  if (chipDrag.pointerId !== event.pointerId) return;
+  const deltaX = event.clientX - chipDrag.startX;
+  const deltaY = event.clientY - chipDrag.startY;
+  if (!chipDrag.moved && Math.hypot(deltaX, deltaY) < 4) return;
+  chipDrag.moved = true;
+  moveChipTo(chipDrag.left + deltaX, chipDrag.top + deltaY);
+  event.preventDefault();
+});
+
+chipButton.addEventListener('pointerup', (event) => {
+  if (chipDrag.pointerId !== event.pointerId) return;
+  const moved = chipDrag.moved;
+  chipDrag.pointerId = null;
+  chipButton.classList.remove('is-dragging');
+  if (chipButton.hasPointerCapture(event.pointerId))
+    chipButton.releasePointerCapture(event.pointerId);
+  if (moved) {
+    chipDrag.suppressClick = true;
+    window.setTimeout(() => {
+      chipDrag.suppressClick = false;
+    }, 0);
+    revealSantaList();
+  }
+});
+
+chipButton.addEventListener('pointercancel', () => {
+  const moved = chipDrag.moved;
+  chipDrag.pointerId = null;
+  chipButton.classList.remove('is-dragging');
+  if (moved) revealSantaList();
+});
+
+chipButton.addEventListener('keydown', (event) => {
+  const directions = {
+    ArrowLeft: [-1, 0],
+    ArrowRight: [1, 0],
+    ArrowUp: [0, -1],
+    ArrowDown: [0, 1],
+  };
+  const direction = directions[event.key];
+  if (!direction) return;
+  event.preventDefault();
+  const step = event.shiftKey ? 24 : 12;
+  moveChipTo(
+    chipButton.offsetLeft + direction[0] * step,
+    chipButton.offsetTop + direction[1] * step,
+  );
+  revealSantaList();
+});
+
 window.addEventListener('resize', () => {
+  if (chipButton.style.left)
+    moveChipTo(chipButton.offsetLeft, chipButton.offsetTop);
   if (!dialog.hidden && dialog.dataset.speaker)
     positionDialog(dialog.dataset.speaker);
 });
@@ -184,6 +294,10 @@ function chooseLine(character) {
 $$('[data-character]').forEach((button) =>
   button.addEventListener('click', () => {
     const character = button.dataset.character;
+    if (character === 'chip' && chipDrag.suppressClick) {
+      chipDrag.suppressClick = false;
+      return;
+    }
     if (character === 'rudolph') {
       state.rudolphClicks += 1;
       if (state.rudolphClicks === 5) {
@@ -349,16 +463,16 @@ function collect(id, message) {
   );
   const count = state.collected.size;
   $('#collect-count').textContent = String(count);
-  $('#room-collect').textContent = `${count} / 5`;
-  $('#collect-meter').style.width = `${count * 20}%`;
+  $('#room-collect').textContent = `${count} / ${COLLECTIBLE_TOTAL}`;
+  $('#collect-meter').style.width = `${Math.min(100, (count / COLLECTIBLE_TOTAL) * 100)}%`;
   toast('OBJETO ENCONTRADO', message);
   chirp(760, 0.09);
-  if (count === 5)
+  if (count === COLLECTIBLE_TOTAL)
     window.setTimeout(
       () =>
         modal(
           '¡Colección completa!',
-          'Has encontrado los cinco objetos escondidos. Santa te manda un guiño desde el trineo.',
+          'Has encontrado los seis objetos escondidos. Santa te manda un guiño desde el trineo.',
         ),
       450,
     );
@@ -479,6 +593,20 @@ $$('[data-object]').forEach((button) =>
       button.classList.add('found');
       button.setAttribute('aria-label', 'Regalo prohibido descubierto');
       button.textContent = '✓';
+    }
+    if (object === 'santa-list') {
+      if (
+        collect(
+          'santa-list',
+          'Encontraste la lista de Santa. ¡Misión de búsqueda completada!',
+        )
+      ) {
+        button.hidden = true;
+        speak(
+          'CHIP',
+          '¡La lista de Santa! Ya podemos repartir los regalos en orden.',
+        );
+      }
     }
   }),
 );
@@ -1169,5 +1297,5 @@ if (oldRecord) $('#arcade-record').textContent = `${oldRecord} PUNTOS`;
 
 const savedCollectibles = state.collected.size;
 $('#collect-count').textContent = String(savedCollectibles);
-$('#room-collect').textContent = `${savedCollectibles} / 5`;
-$('#collect-meter').style.width = `${Math.min(100, savedCollectibles * 20)}%`;
+$('#room-collect').textContent = `${savedCollectibles} / ${COLLECTIBLE_TOTAL}`;
+$('#collect-meter').style.width = `${Math.min(100, (savedCollectibles / COLLECTIBLE_TOTAL) * 100)}%`;
